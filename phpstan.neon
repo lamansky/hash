@@ -1,0 +1,11 @@
+parameters:
+    level: max
+    paths:
+        - src
+    checkMissingOverrideMethodAttribute: true
+    exceptions:
+        check:
+            missingCheckedExceptionInThrows: true
+    strictRules:
+        allRules: false
+        requireParentConstructorCall: true

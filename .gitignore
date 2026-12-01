@@ -1,0 +1,4 @@
+.devcontainer/devcontainer-lock.json
+*.cache
+vendor
+composer.lock

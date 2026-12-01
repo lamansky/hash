@@ -1,79 +1,98 @@
-# Hash 1.0.0
-Author: John Lamansky  
-Release Date: 2016-11-10
+# Lamansky/Hash
 
-A simple library for comparing hashes and generating tokens. Includes Doctrine types for efficient database storage and retrieval. Requires PHP 7.
+Encapsulates hash generation, comparison, and hex–binary conversion. Also supports generating random secrets. Includes Doctrine types.
 
 ## Installation
 
-Use [Composer](http://getcomposer.org):
+With [Composer](http://getcomposer.org) installed on your computer and initialized for your project, run this command in your project’s root directory:
 
 ```bash
 composer require lamansky/hash
 ```
 
-## Basic Usage
+Requires PHP 8.4 or above.
+
+## Usage Tutorial
 ```php
 <?php
+use Lamansky\Hash\FixedLengthHashFactory;
 use Lamansky\Hash\Hash;
+use Lamansky\Hash\HashAlgorithm;
 
-//Hash a string
-echo Hash::generate('md5', 'test')->toHex(); //098f6bcd4621d373cade4e832627b4f6
+// Create Hash object by hashing a string
+$sha256 = new HashAlgorithm('sha256');
+$hash = $sha256->hash('test');
+var_dump($hash instanceof Hash); // bool(true)
 
-//Generate random 128-bit and 256-bit tokens
-$a = Hash::generateRandom(128);
-$b = Hash::generateRandom(256);
+// Convert Hash object to hexadecimal
+$hex = $hash->hexString;
+echo $hex; // 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
 
-//Timing-safe comparison
-var_dump($a->equals($b)); //bool(false)
+// Convert hexadecimal string back to Hash object
+$hash2 = Hash::fromByteAlignedHexString($hex);
 
-//Convert Hash to hex string
-$hex = $a->toHex();
-echo $hex; //4df3fa5a70eaa4097740b46017d428e2
+// Convert hex to Hash, but require 256 bits, throwing error otherwise
+$hash256Factory = FixedLengthHashFactory::asMeasuredInBits(256);
+$hash3 = $hash256Factory->createFromString($hex);
 
-//Compare Hash with string
-var_dump($a->equals($hex)); //bool(true)
+// Generate random 256-bit secrets
+$a = $hash256Factory->createRandom();
+$b = $hash256Factory->createRandom();
 
-//Turn string back into a Hash
-$c = new Hash(128, $hex);
+// Timing-safe comparison between two Hashes
+var_dump($a->equals($b)); // bool(false)
 
-var_dump($c->equals($a)); //bool(true)
+// Timing-safe comparison between Hash and string
+$hex = $a->hexString;
+var_dump($a->equalsString($hex)); // bool(true)
 ```
 
-## Doctrine Usage
+### In Conjunction with Doctrine
 ```php
 <?php
 use Doctrine\DBAL\Types\Type;
-Type::addType('hash256', 'Lamansky\Hash\Doctrine\Hash256Type'); //256-bit hash
-Type::addType('hash384', 'Lamansky\Hash\Doctrine\Hash384Type'); //384-bit hash
-Type::addType('hash512', 'Lamansky\Hash\Doctrine\Hash512Type'); //512-bit hash
+use Lamansky\Hash\Doctrine\Hash256Type;
+use Lamansky\Hash\Doctrine\Hash384Type;
+use Lamansky\Hash\Doctrine\Hash512Type;
+
+Type::addType('hash256', Hash256Type::class); // 256-bit hash
+Type::addType('hash384', Hash384Type::class); // 384-bit hash
+Type::addType('hash512', Hash512Type::class); // 512-bit hash
 ```
 
 ```php
 <?php
+use Doctrine\ORM\Mapping as ORM;
+use Lamansky\Hash\FixedLengthHashFactory;
 use Lamansky\Hash\Hash;
 
-/**
- * @Entity
- */
+#[ORM\Entity]
 class Session {
 
-    /**
-    * @Column(type="hash256")
-    */
-    protected $token;
+    #[ORM\Column(type: 'hash256')]
+    protected Hash $secret;
 
     public function __construct() {
-        $this->token = Hash::generateRandom(256);
+        $this->secret = FixedLengthHashFactory::asMeasuredInBits(256)->createRandom();
     }
 
-    public function tokenEquals($other) : bool {
-        return $this->token->equals($other);
+    public function secretEquals(string $other) : bool {
+        return $this->secret->equalsString($other);
     }
 }
 ```
 
-## Changelog
+## Security Considerations
 
-### 1.0.0 (2016-11-10)
-* Initial release
+* Don’t test for `Hash` equality by comparing `byteString` or `hexString` directly; doing so can leave your app vulnerable to a [timing attack](https://en.wikipedia.org/wiki/Timing_attack). Rather, use the `Hash` methods `equals()` or `equalsString()`; these utilize PHP’s timing-safe [`hash_equals`](https://www.php.net/manual/en/function.hash-equals.php) function.
+
+## Major Release Migration Guide
+
+### 1.x ⇒ Upcoming Major Release
+* The minimum supported PHP version is now 8.4 (instead of 7.0).
+* The `Hash` constructor has been privatized. Instead, use one of the new static constructors: `Hash::fromByteString` or `Hash::fromByteAlignedHexString`. Providing the expected number of bits is no longer necessary.
+* Static constructor `Hash::generateRandom` has been removed. Instead, create an instance of the new `FixedLengthHashFactory` class and invoke the `createRandom` method.
+* Static constructor `Hash::generate` has been removed. Instead, create an instance of the new `HashAlgorithm` class and invoke the `hash` method.
+* The `Hash` class’s `toHex` method has been replaced with the `hexString` property.
+* The `Hash` class’s `equals` method no longer accepts strings; use the new `equalsString` method instead.
+* All methods now throw custom exceptions instead of built-in exceptions; revise any catch blocks accordingly.

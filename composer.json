@@ -1,6 +1,7 @@
 {
     "name": "lamansky/hash",
-    "description": "Hash",
+    "description": "Encapsulates hash generation, comparison, and hex–binary conversion. Also supports generating random secrets. Includes Doctrine types.",
+    "keywords": ["hash", "sha", "secrets", "tokens", "doctrine"],
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -9,11 +10,24 @@
             "email": "lamansky@users.noreply.github.com"
         }
     ],
-    "minimum-stability": "stable",
-    "require": {
-        "php": ">=7.0.0"
-    },
     "autoload": {
         "psr-4": {"Lamansky\\Hash\\": "src/"}
+    },
+    "minimum-stability": "stable",
+    "require": {
+        "php": ">=8.4.0"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.6",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/extension-installer": "*",
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-strict-rules": "*",
+        "phpunit/phpunit": "^13.4"
+    },
+    "config": {
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        }
     }
 }

@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lamansky\Hash;
+
+use Lamansky\Hash\Exception\UnsupportedHashAlgorithmException;
+
+use function in_array;
+
+class HashAlgorithm
+{
+    /**
+     * @param non-empty-string $identifier Any one of the algorithms listed at http://php.net/manual/en/function.hash-algos.php
+     * @throws UnsupportedHashAlgorithmException if the specified algorithm is not supported by the PHP installation.
+     */
+    public function __construct(
+        protected readonly string $identifier,
+    ) {
+        if (!static::isIdentifierValid($identifier)) {
+            throw new UnsupportedHashAlgorithmException($identifier);
+        }
+    }
+
+    public static function isIdentifierValid(string $identifier): bool
+    {
+        return in_array($identifier, hash_algos());
+    }
+
+    public function hash(string $data): Hash
+    {
+        return Hash::fromByteString(
+            hash($this->identifier, $data, binary: true),
+        );
+    }
+}

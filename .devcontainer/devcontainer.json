@@ -1,0 +1,32 @@
+{
+    "name": "hash",
+    "image": "mcr.microsoft.com/devcontainers/php",
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {
+            "version": "latest"
+        }
+    },
+    "remoteUser": "vscode",
+    "postCreateCommand": "composer install --no-interaction",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "bmewburn.vscode-intelephense-client",
+                "devsense.composer-php-vscode",
+                "github.vscode-github-actions",
+                "Kasik96.latte",
+                "mansoorkhan96.php-cs-fixer",
+                "SanderRonde.phpstan-vscode"
+            ],
+            "settings": {
+                "[php]": {
+                    "editor.defaultFormatter": "mansoorkhan96.php-cs-fixer",
+                    "editor.formatOnSave": true
+                },
+                "php.validate.executablePath": "/usr/local/bin/php",
+                "php-cs-fixer.toolPath": "${workspaceFolder}/vendor/bin/php-cs-fixer",
+                "telemetry.telemetryLevel": "off"
+            }
+        }
+    }
+}

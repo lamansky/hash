@@ -1,130 +1,135 @@
 <?php
+
+declare(strict_types=1);
+
 namespace Lamansky\Hash;
 
+use Lamansky\Hash\Exception\InvalidHexStringException;
+use Lamansky\Hash\Exception\MismatchedStringLengthException;
+use Lamansky\Hash\Exception\NonByteAlignedHexStringLengthException;
+use Override;
+use Stringable;
+use Throwable;
+
+use function strlen;
+
 /**
- * Represents a hash of any length (256-bit, 384-bit, 512-bit, etc.)
- *
- * @package Hash
+ * Represents a byte string, typically the result of a cryptographic hash function.
  */
-class Hash
+class Hash implements Stringable
 {
-	protected $bit_length;
-	protected $hash;
+    /**
+     * @param non-empty-string $byteString
+     */
+    final private function __construct(
+        public readonly string $byteString,
+    ) {}
 
-	/**
-	 * Creates a random hash of the specified bit length.
-	 *
-	 * @param int $bit_length The number of bits in the hash, e.g. 256, 384, or 512.
-	 * @return Hash
-	 *
-	 * @throws DomainException if the `$bit_length` is not divisible by 8.
-	 */
-    public static function generateRandom(int $bit_length): Hash
+    /**
+     * @param non-empty-string $byteString
+     */
+    public static function fromByteString(string $byteString): static
     {
-        if ($bit_length % 8 !== 0) {
-			throw new \DomainException();
+        return new static($byteString);
+    }
+
+    /**
+     * @param non-empty-string $hexString A byte-aligned hexadecimal string (i.e., a string with an even number of characters, each character a hexadecimal digit).
+     * @throws NonByteAlignedHexStringLengthException if the hexadecimal string has an odd number of characters.
+     * @throws InvalidHexStringException if the string contains non-hexadecimal characters.
+     */
+    public static function fromByteAlignedHexString(string $hexString): static
+    {
+        if (strlen($hexString) % 2 !== 0) {
+            throw new NonByteAlignedHexStringLengthException(strlen($hexString));
         }
 
-		return new static($bit_length, openssl_random_pseudo_bytes($bit_length / 8));
-	}
-
-	/**
-	 * Creates a hash of a given string using the specified algorithm.
-	 *
-	 * @see http://php.net/manual/en/function.hash-algos.php for more info on available algorithms.
-	 *
-	 * @param string $algorithm A string which identifies the method to be used
-	 *                          in turning the data into a hash, e.g. `sha256`.
-	 * @param string $data The string to be turned into a hash using the algorithm.
-	 * @return Hash
-	 *
-	 * @throws DomainException if PHP does not support the requested algorithm.
-	 */
-    public static function generate(string $algorithm, string $data): Hash
-    {
-        if (!in_array($algorithm, hash_algos())) {
-            throw new \DomainException();
-        }
-		$hash = hash($algorithm, $data, true);
-        return new static(strlen($hash) * 8, $hash);
-	}
-
-	/**
-	 * Creates a `Hash` object as a wrapper around an existing hash string.
-	 *
-	 * @param int $bit_length The number of bits in the hash, e.g. 256, 384, or 512.
-	 * @param string $hash The hash as either a binary string or a hexadecimal string.
-	 *
-	 * @throws DomainException if the `$bit_length` is not divisible by 8.
-	 * @throws InvalidArgumentException if the hash is the length of a hexadecimal
-	 *                                  string but is not actually a valid hexadecimal string.
-	 * @throws LengthException if the hash does not actually have the number of
-	 *                         bits specified in the `$bit_length`.
-	 */
-    public function __construct(int $bit_length, string $hash)
-    {
-        if ($bit_length % 8 !== 0) {
-			throw new \DomainException();
+        if (!ctype_xdigit($hexString)) {
+            throw new InvalidHexStringException($hexString);
         }
 
-		//Is it the length of a hexadecimal string? If so, convert it.
-		if (strlen($hash) === $bit_length / 4) {
-			//Is the hexadecimal string valid?
-            if (!ctype_xdigit($hash)) {
-				throw new \InvalidArgumentException();
-            }
+        // By this point, we've already ruled out the two reasons why hex2bin could fail: odd length and non-hex characters.
+        // So, in theory, the failure conditions below shouldn't ever be triggered.
 
-			//Convert hexadecimal to binary
-			$hash = hex2bin($hash);
-		}
+        try {
+            // As of PHP 8.6, hex2bin issues an E_WARNING and returns false if the conversion fails.
+            // However, it is plausible that a future PHP version might throw a ValueError instead.
+            // For function documentation, see https://www.php.net/manual/en/function.hex2bin.php
 
-		//Is it the length of a binary string? If not, throw exception.
-        if (strlen($hash) !== $bit_length / 8) {
-			throw new \LengthException();
+            $byteString = @hex2bin($hexString);
+        } catch (Throwable) {
+            throw new InvalidHexStringException($hexString);
         }
 
-		$this->bit_length = $bit_length;
-		$this->hash = $hash;
-	}
+        if ($byteString === false || $byteString === '') {
+            throw new InvalidHexStringException($hexString);
+        }
 
-	/**
-	 * When the `Hash` is cast to a string, return the binary hash.
-	 */
-    public function __toString()
+        return new static($byteString);
+    }
+
+    /**
+     * @var int[]
+     */
+    public array $byteArray {
+        get => array_map('ord', str_split($this->byteString));
+    }
+
+    /**
+     * @var non-empty-string
+     */
+    public string $hexString {
+        get => bin2hex($this->byteString);
+    }
+
+    /**
+     * @var positive-int
+     */
+    public int $lengthInBytes {
+        get => strlen($this->byteString);
+    }
+
+    /**
+     * @var positive-int
+     */
+    public int $lengthInHexDigits {
+        get => $this->lengthInBytes * 2;
+    }
+
+    /**
+     * @var positive-int
+     */
+    public int $lengthInBits {
+        get => $this->lengthInBytes * 8;
+    }
+
+    #[Override]
+    public function __toString(): string
     {
-		return $this->hash;
-	}
+        return $this->byteString;
+    }
 
-	/**
-	 * Returns the hash as a hexadecimal string.
-	 *
-	 * @return string
-	 */
-    public function toHex(): string
+    /**
+     * Performs a constant-time equality check between this Hash and another.
+     */
+    public function equals(self $other): bool
     {
-		return bin2hex($this->hash);
-	}
+        return hash_equals($this->byteString, $other->byteString);
+    }
 
-	/**
-	 * Performs a timing-safe comparison to determine whether another hash
-	 * is equal to this one.
-	 *
-	 * @uses hash_equals to protect against timing attacks.
-	 * @param Hash|string $other
-	 * @return bool True if the hashes are identical. False if the hashes are
-	 *              different or if the other hash is invalid.
-	 */
-    public function equals($other): bool
+    /**
+     * Performs a constant-time equality check between this Hash and a string.
+     *
+     * Returns false for invalid strings instead of throwing an exception.
+     *
+     * @param non-empty-string $other
+     */
+    public function equalsString(string $other): bool
     {
-
-		if (!($other instanceof static)) {
-			try {
-				$other = new static($this->bit_length, $other);
-			} catch (\Exception $e) {
-				return false;
-			}
-		}
-
-        return hash_equals((string) $this, (string) $other);
-	}
+        try {
+            return FixedLengthHashFactory::asMeasuredInBytes($this->lengthInBytes)->createFromString($other)->equals($this);
+        } catch (MismatchedStringLengthException|InvalidHexStringException) {
+            return false;
+        }
+    }
 }
