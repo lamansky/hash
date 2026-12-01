@@ -1,5 +1,6 @@
 <?php
 namespace Lamansky\Hash\Doctrine;
+
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
@@ -14,22 +15,26 @@ use Lamansky\Hash\Hash;
  *
  * @package Hash\Doctrine
  */
-abstract class HashType extends Type {
+abstract class HashType extends Type
+{
+    abstract protected function getBitLength(): int;
 
-    abstract protected function getBitLength() : int;
-
-    public function getSQLDeclaration(array $fieldDeclaration, AbstractPlatform $platform) : string {
+    public function getSQLDeclaration(array $fieldDeclaration, AbstractPlatform $platform): string
+    {
         $fieldDeclaration['length'] = $this->getBitLength() / 8;
 		$fieldDeclaration['fixed'] = true;
         return $platform->getBinaryTypeDeclarationSQL($fieldDeclaration);
     }
 
-    public function convertToPHPValue($value, AbstractPlatform $platform) {
-        if (!$value)
+    public function convertToPHPValue($value, AbstractPlatform $platform)
+    {
+        if (!$value) {
             return null;
+        }
 
-        if ($value instanceof Hash)
+        if ($value instanceof Hash) {
             return $value;
+        }
 
         try {
             $hash = new Hash($this->getBitLength(), $value);
@@ -40,12 +45,16 @@ abstract class HashType extends Type {
         return $hash;
     }
 
-    public function convertToDatabaseValue($value, AbstractPlatform $platform) {
-        if (!$value) return null;
-        return (string)$value;
+    public function convertToDatabaseValue($value, AbstractPlatform $platform)
+    {
+        if (!$value) {
+            return null;
+        }
+        return (string) $value;
     }
 
-    public function getName() {
+    public function getName()
+    {
         return 'hash' . $this->getBitLength();
     }
 
@@ -56,7 +65,8 @@ abstract class HashType extends Type {
      * @param AbstractPlatform $platform
      * @return true
      */
-    public function requiresSQLCommentHint(AbstractPlatform $platform) {
+    public function requiresSQLCommentHint(AbstractPlatform $platform)
+    {
         return true;
     }
 }

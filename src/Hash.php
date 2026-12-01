@@ -6,7 +6,8 @@ namespace Lamansky\Hash;
  *
  * @package Hash
  */
-class Hash {
+class Hash
+{
 	protected $bit_length;
 	protected $hash;
 
@@ -18,9 +19,11 @@ class Hash {
 	 *
 	 * @throws DomainException if the `$bit_length` is not divisible by 8.
 	 */
-	public static function generateRandom(int $bit_length) : Hash {
-		if ($bit_length % 8 !== 0)
+    public static function generateRandom(int $bit_length): Hash
+    {
+        if ($bit_length % 8 !== 0) {
 			throw new \DomainException();
+        }
 
 		return new static($bit_length, openssl_random_pseudo_bytes($bit_length / 8));
 	}
@@ -37,10 +40,13 @@ class Hash {
 	 *
 	 * @throws DomainException if PHP does not support the requested algorithm.
 	 */
-	public static function generate(string $algorithm, string $data) : Hash {
-		if (!in_array($algorithm, hash_algos())) throw new \DomainException();
+    public static function generate(string $algorithm, string $data): Hash
+    {
+        if (!in_array($algorithm, hash_algos())) {
+            throw new \DomainException();
+        }
 		$hash = hash($algorithm, $data, true);
-		return new static(strlen($hash)*8, $hash);
+        return new static(strlen($hash) * 8, $hash);
 	}
 
 	/**
@@ -55,23 +61,27 @@ class Hash {
 	 * @throws LengthException if the hash does not actually have the number of
 	 *                         bits specified in the `$bit_length`.
 	 */
-	public function __construct(int $bit_length, string $hash) {
-		if ($bit_length % 8 !== 0)
+    public function __construct(int $bit_length, string $hash)
+    {
+        if ($bit_length % 8 !== 0) {
 			throw new \DomainException();
+        }
 
 		//Is it the length of a hexadecimal string? If so, convert it.
 		if (strlen($hash) === $bit_length / 4) {
 			//Is the hexadecimal string valid?
-			if (!ctype_xdigit($hash))
+            if (!ctype_xdigit($hash)) {
 				throw new \InvalidArgumentException();
+            }
 
 			//Convert hexadecimal to binary
 			$hash = hex2bin($hash);
 		}
 
 		//Is it the length of a binary string? If not, throw exception.
-		if (strlen($hash) !== $bit_length / 8)
+        if (strlen($hash) !== $bit_length / 8) {
 			throw new \LengthException();
+        }
 
 		$this->bit_length = $bit_length;
 		$this->hash = $hash;
@@ -80,7 +90,8 @@ class Hash {
 	/**
 	 * When the `Hash` is cast to a string, return the binary hash.
 	 */
-	public function __toString() {
+    public function __toString()
+    {
 		return $this->hash;
 	}
 
@@ -89,7 +100,8 @@ class Hash {
 	 *
 	 * @return string
 	 */
-	public function toHex() : string {
+    public function toHex(): string
+    {
 		return bin2hex($this->hash);
 	}
 
@@ -102,7 +114,8 @@ class Hash {
 	 * @return bool True if the hashes are identical. False if the hashes are
 	 *              different or if the other hash is invalid.
 	 */
-	public function equals($other) : bool {
+    public function equals($other): bool
+    {
 
 		if (!($other instanceof static)) {
 			try {
@@ -112,6 +125,6 @@ class Hash {
 			}
 		}
 
-		return hash_equals((string)$this, (string)$other);
+        return hash_equals((string) $this, (string) $other);
 	}
 }
