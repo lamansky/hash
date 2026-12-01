@@ -88,7 +88,7 @@ class Session {
 
 ## Major Release Migration Guide
 
-### 1.x ⇒ Upcoming Major Release
+### 1.x ⇒ 2.x
 * The minimum supported PHP version is now 8.4 (instead of 7.0).
 * The `Hash` constructor has been privatized. Instead, use one of the new static constructors: `Hash::fromByteString` or `Hash::fromByteAlignedHexString`. Providing the expected number of bits is no longer necessary.
 * Static constructor `Hash::generateRandom` has been removed. Instead, create an instance of the new `FixedLengthHashFactory` class and invoke the `createRandom` method.
