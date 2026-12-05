@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Conversion to/from hexadecimal is now constant-time.
 - Hash parameters are now considered sensitive (e.g., by means of `#[SensitiveParameter]`)
 
+### Added
+- `FixedLengthHashFactory` static constructors: `of256Bits()`, `of384Bits()`, `of512Bits()`
+
 ## [2.0.0] - 2026-11-30
 
 ### ⚠️ Breaking Changes

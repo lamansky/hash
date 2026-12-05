@@ -32,7 +32,7 @@ echo $hex; // 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
 $hash2 = Hash::fromByteAlignedHexString($hex);
 
 // Convert hex to Hash, but require 256 bits, throwing error otherwise
-$hash256Factory = FixedLengthHashFactory::asMeasuredInBits(256);
+$hash256Factory = FixedLengthHashFactory::of256Bits();
 $hash3 = $hash256Factory->createFromString($hex);
 
 // Generate random 256-bit secrets
@@ -73,7 +73,7 @@ class Session {
     protected Hash $secret;
 
     public function __construct() {
-        $this->secret = FixedLengthHashFactory::asMeasuredInBits(256)->createRandom();
+        $this->secret = FixedLengthHashFactory::of256Bits()->createRandom();
     }
 
     public function secretEquals(string $other) : bool {

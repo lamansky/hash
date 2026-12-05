@@ -11,6 +11,6 @@ class Hash512Type extends HashType
     #[Override]
     final protected static function getLengthInBytes(): int
     {
-        return 512 / 8;
+        return 64; // 512 / 8
     }
 }

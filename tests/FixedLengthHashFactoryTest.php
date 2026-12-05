@@ -48,12 +48,35 @@ final class FixedLengthHashFactoryTest extends TestCase
         }
     }
 
+    public function testLengthInHexDigits(): void
+    {
+        for ($bytes = 1; $bytes <= 64; $bytes++) {
+            $this->assertSame(FixedLengthHashFactory::asMeasuredInBytes($bytes)->lengthInHexDigits, $bytes * 2);
+            $this->assertSame(FixedLengthHashFactory::asMeasuredInBits($bytes * 8)->lengthInHexDigits, $bytes * 2);
+        }
+    }
+
+    public function testLengthInBits(): void
+    {
+        for ($bytes = 1; $bytes <= 64; $bytes++) {
+            $this->assertSame(FixedLengthHashFactory::asMeasuredInBytes($bytes)->lengthInBits, $bytes * 8);
+            $this->assertSame(FixedLengthHashFactory::asMeasuredInBits($bytes * 8)->lengthInBits, $bytes * 8);
+        }
+    }
+
+    public function testCommonBitLengthStaticConstructors(): void
+    {
+        $this->assertSame(FixedLengthHashFactory::of256Bits()->lengthInBits, 256);
+        $this->assertSame(FixedLengthHashFactory::of384Bits()->lengthInBits, 384);
+        $this->assertSame(FixedLengthHashFactory::of512Bits()->lengthInBits, 512);
+    }
+
     public function testCreateFromStringAcceptsByteAndHexStrings(): void
     {
         $byteString = hash('sha256', 'test', binary: true);
         $hexString = hash('sha256', 'test', binary: false);
 
-        $factory = FixedLengthHashFactory::asMeasuredInBits(256);
+        $factory = FixedLengthHashFactory::of256Bits();
 
         $hashFromBytes = $factory->createFromString($byteString);
         $hashFromHex = $factory->createFromString($hexString);
@@ -67,7 +90,7 @@ final class FixedLengthHashFactoryTest extends TestCase
 
     public function testCreateFromStringRejectsMismatchedStringLength(): void
     {
-        $factory = FixedLengthHashFactory::asMeasuredInBits(256);
+        $factory = FixedLengthHashFactory::of256Bits();
         $string = '0123456789abcdef';
 
         try {
@@ -80,7 +103,7 @@ final class FixedLengthHashFactoryTest extends TestCase
 
     public function testCreateFromStringRejectsInvalidHexString(): void
     {
-        $factory = FixedLengthHashFactory::asMeasuredInBits(256);
+        $factory = FixedLengthHashFactory::of256Bits();
         $hexString = str_repeat('f', 64);
         $this->assertSame(
             hex2bin($hexString),
@@ -95,7 +118,7 @@ final class FixedLengthHashFactoryTest extends TestCase
     {
         $tests = 100;
 
-        $factory = FixedLengthHashFactory::asMeasuredInBits(256);
+        $factory = FixedLengthHashFactory::of256Bits();
         $randomHashStrings = [];
 
         for ($i = 0; $i < $tests; $i++) {

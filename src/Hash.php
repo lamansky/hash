@@ -19,7 +19,7 @@ use function strlen;
 /**
  * Represents a byte string, typically the result of a cryptographic hash function.
  */
-class Hash implements Stringable
+class Hash implements HasLengthInBytes, Stringable
 {
     /**
      * @param non-empty-string $byteString
@@ -84,6 +84,7 @@ class Hash implements Stringable
      * @var positive-int
      */
     public int $lengthInBytes {
+        #[Override]
         get => strlen($this->byteString);
     }
 
@@ -91,6 +92,7 @@ class Hash implements Stringable
      * @var positive-int
      */
     public int $lengthInHexDigits {
+        #[Override]
         get => $this->lengthInBytes * 2;
     }
 
@@ -98,6 +100,7 @@ class Hash implements Stringable
      * @var positive-int
      */
     public int $lengthInBits {
+        #[Override]
         get => $this->lengthInBytes * 8;
     }
 

@@ -8,10 +8,11 @@ use Lamansky\Hash\Exception\InvalidHexStringException;
 use Lamansky\Hash\Exception\MismatchedStringLengthException;
 use Lamansky\Hash\Exception\NonByteAlignedBitLengthException;
 use SensitiveParameter;
+use Override;
 
 use function strlen;
 
-class FixedLengthHashFactory
+class FixedLengthHashFactory implements HasLengthInBytes
 {
     /**
      * @param positive-int $lengthInBytes
@@ -39,6 +40,37 @@ class FixedLengthHashFactory
         }
 
         return new static($bits / 8);
+    }
+
+    public static function of256Bits(): static
+    {
+        return self::asMeasuredInBytes(32);
+    }
+
+    public static function of384Bits(): static
+    {
+        return self::asMeasuredInBytes(48);
+    }
+
+    public static function of512Bits(): static
+    {
+        return self::asMeasuredInBytes(64);
+    }
+
+    /**
+     * @var positive-int
+     */
+    public int $lengthInHexDigits {
+        #[Override]
+        get => $this->lengthInBytes * 2;
+    }
+
+    /**
+     * @var positive-int
+     */
+    public int $lengthInBits {
+        #[Override]
+        get => $this->lengthInBytes * 8;
     }
 
     /**

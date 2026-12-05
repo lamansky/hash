@@ -11,6 +11,6 @@ class Hash384Type extends HashType
     #[Override]
     final protected static function getLengthInBytes(): int
     {
-        return 384 / 8;
+        return 48; // 384 / 8
     }
 }

@@ -11,6 +11,6 @@ class Hash256Type extends HashType
     #[Override]
     final protected static function getLengthInBytes(): int
     {
-        return 256 / 8;
+        return 32; // 256 / 8
     }
 }
