@@ -29,6 +29,20 @@ final class HashAlgorithmTest extends TestCase
         }
     }
 
+    public function testStaticConstructors(): void
+    {
+        $string = 'test';
+
+        foreach ([
+            'sha256' => HashAlgorithm::sha256(),
+            'sha384' => HashAlgorithm::sha384(),
+            'sha512' => HashAlgorithm::sha512(),
+        ] as $algorithmIdentifier => $algorithm) {
+            $this->assertInstanceOf(HashAlgorithm::class, $algorithm);
+            $this->assertSame($algorithm->hash($string)->byteString, hash($algorithmIdentifier, $string, binary: true));
+        }
+    }
+
     public function testHashAcceptsTextAndBinaryData(): void
     {
         foreach (['sha256', 'sha384', 'sha512'] as $algorithmIdentifier) {

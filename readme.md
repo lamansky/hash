@@ -20,7 +20,7 @@ use Lamansky\Hash\Hash;
 use Lamansky\Hash\HashAlgorithm;
 
 // Create Hash object by hashing a string
-$sha256 = new HashAlgorithm('sha256');
+$sha256 = HashAlgorithm::sha256();
 $hash = $sha256->hash('test');
 var_dump($hash instanceof Hash); // bool(true)
 
