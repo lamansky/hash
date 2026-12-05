@@ -7,6 +7,7 @@ namespace Lamansky\Hash;
 use Lamansky\Hash\Exception\InvalidHexStringException;
 use Lamansky\Hash\Exception\MismatchedStringLengthException;
 use Lamansky\Hash\Exception\NonByteAlignedBitLengthException;
+use SensitiveParameter;
 
 use function strlen;
 
@@ -45,7 +46,7 @@ class FixedLengthHashFactory
      * @throws MismatchedStringLengthException if the string's length excludes it from all possible conversion paths for producing a hash of the configured length.
      * @throws InvalidHexStringException if the string is the correct length for a hexadecimal representation but contains non-hexadecimal characters.
      */
-    public function createFromString(string $string): Hash
+    public function createFromString(#[SensitiveParameter] string $string): Hash
     {
         return match (strlen($string)) {
             $this->lengthInBytes => Hash::fromByteString($string),

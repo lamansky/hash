@@ -8,6 +8,7 @@ use Lamansky\Hash\Exception\InvalidHexStringException;
 use Lamansky\Hash\Exception\MismatchedStringLengthException;
 use Lamansky\Hash\Exception\NonByteAlignedHexStringLengthException;
 use Override;
+use SensitiveParameter;
 use Stringable;
 use Throwable;
 
@@ -22,13 +23,14 @@ class Hash implements Stringable
      * @param non-empty-string $byteString
      */
     final private function __construct(
+        #[SensitiveParameter]
         public readonly string $byteString,
     ) {}
 
     /**
      * @param non-empty-string $byteString
      */
-    public static function fromByteString(string $byteString): static
+    public static function fromByteString(#[SensitiveParameter] string $byteString): static
     {
         return new static($byteString);
     }
@@ -38,7 +40,7 @@ class Hash implements Stringable
      * @throws NonByteAlignedHexStringLengthException if the hexadecimal string has an odd number of characters.
      * @throws InvalidHexStringException if the string contains non-hexadecimal characters.
      */
-    public static function fromByteAlignedHexString(string $hexString): static
+    public static function fromByteAlignedHexString(#[SensitiveParameter] string $hexString): static
     {
         if (strlen($hexString) % 2 !== 0) {
             throw new NonByteAlignedHexStringLengthException(strlen($hexString));
@@ -112,7 +114,7 @@ class Hash implements Stringable
     /**
      * Performs a constant-time equality check between this Hash and another.
      */
-    public function equals(self $other): bool
+    public function equals(#[SensitiveParameter] self $other): bool
     {
         return hash_equals($this->byteString, $other->byteString);
     }
@@ -124,7 +126,7 @@ class Hash implements Stringable
      *
      * @param non-empty-string $other
      */
-    public function equalsString(string $other): bool
+    public function equalsString(#[SensitiveParameter] string $other): bool
     {
         try {
             return FixedLengthHashFactory::asMeasuredInBytes($this->lengthInBytes)->createFromString($other)->equals($this);

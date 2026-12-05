@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Lamansky\Hash\Tests\Doctrine;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
-use Doctrine\DBAL\Types\Exception\InvalidType;
-use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
+use Doctrine\DBAL\Types\ConversionException;
 use Lamansky\Hash\Doctrine\Hash256Type;
 use Lamansky\Hash\Doctrine\Hash384Type;
 use Lamansky\Hash\Doctrine\Hash512Type;
@@ -57,7 +56,7 @@ final class HashTypeTest extends TestCase
         $type = new Hash256Type();
         $platform = $this->createStub(AbstractPlatform::class);
 
-        $this->expectException(InvalidType::class);
+        $this->expectException(ConversionException::class);
 
         $type->convertToPHPValue(123, $platform);
     }
@@ -70,7 +69,7 @@ final class HashTypeTest extends TestCase
         try {
             $type->convertToPHPValue(str_repeat('g', 64), $platform);
             $this->fail('Expected ValueNotConvertible not thrown');
-        } catch (ValueNotConvertible $exception) {
+        } catch (ConversionException $exception) {
             $this->assertInstanceOf(InvalidHexStringException::class, $exception->getPrevious());
         }
     }
@@ -91,7 +90,7 @@ final class HashTypeTest extends TestCase
         try {
             $type->convertToDatabaseValue('wrong length', $platform);
             $this->fail('Expected ValueNotConvertible not thrown');
-        } catch (ValueNotConvertible $exception) {
+        } catch (ConversionException $exception) {
             $this->assertInstanceOf(MismatchedStringLengthException::class, $exception->getPrevious());
         }
     }

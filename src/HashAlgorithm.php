@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lamansky\Hash;
 
 use Lamansky\Hash\Exception\UnsupportedHashAlgorithmException;
+use SensitiveParameter;
 
 use function in_array;
 
@@ -27,7 +28,7 @@ class HashAlgorithm
         return in_array($identifier, hash_algos());
     }
 
-    public function hash(string $data): Hash
+    public function hash(#[SensitiveParameter] string $data): Hash
     {
         return Hash::fromByteString(
             hash($this->identifier, $data, binary: true),
