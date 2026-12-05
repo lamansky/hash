@@ -24,7 +24,9 @@
                     "editor.formatOnSave": true
                 },
                 "php.validate.executablePath": "/usr/local/bin/php",
-                "php-cs-fixer.toolPath": "${workspaceFolder}/vendor/bin/php-cs-fixer",
+                "php-cs-fixer.config": ".php-cs-fixer.php",
+                "php-cs-fixer.projectRoot": "/workspaces/hash",
+                "php-cs-fixer.toolPath": "/workspaces/hash/vendor/bin/php-cs-fixer",
                 "telemetry.telemetryLevel": "off"
             }
         }

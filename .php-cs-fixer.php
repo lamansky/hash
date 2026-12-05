@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+chdir(__DIR__);
+
 $finder = PhpCsFixer\Finder::create()
     ->in(__DIR__);
 
