@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## Upcoming Release
 
 ### Security
+- Conversion to/from hexadecimal is now constant-time.
 - Hash parameters are now considered sensitive (e.g., by means of `#[SensitiveParameter]`)
 
 ## [2.0.0] - 2026-11-30

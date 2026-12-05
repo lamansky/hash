@@ -84,7 +84,8 @@ class Session {
 
 ## Security Considerations
 
-* Don’t test for `Hash` equality by comparing `byteString` or `hexString` directly; doing so can leave your app vulnerable to a [timing attack](https://en.wikipedia.org/wiki/Timing_attack). Rather, use the `Hash` methods `equals()` or `equalsString()`; these utilize PHP’s timing-safe [`hash_equals`](https://www.php.net/manual/en/function.hash-equals.php) function.
+* Don’t test for `Hash` equality by comparing `byteString` or `hexString` directly (using `===`); doing so can leave your app vulnerable to a [timing attack](https://en.wikipedia.org/wiki/Timing_attack). Rather, use the `Hash` methods `equals()` or `equalsString()`; these utilize PHP’s timing-safe [`hash_equals`](https://www.php.net/manual/en/function.hash-equals.php) function.
+* Likewise, this library converts to/from hexadecimal using a constant-time function. Don’t use `bin2hex()` or `hex2bin()` on data that’s supposed to be secret.
 
 ## Major Release Migration Guide
 

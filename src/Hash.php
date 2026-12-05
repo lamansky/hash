@@ -7,7 +7,9 @@ namespace Lamansky\Hash;
 use Lamansky\Hash\Exception\InvalidHexStringException;
 use Lamansky\Hash\Exception\MismatchedStringLengthException;
 use Lamansky\Hash\Exception\NonByteAlignedHexStringLengthException;
+use Lamansky\Hash\Util\NonEmptyString;
 use Override;
+use ParagonIE\ConstantTime\Encoding;
 use SensitiveParameter;
 use Stringable;
 use Throwable;
@@ -54,16 +56,8 @@ class Hash implements Stringable
         // So, in theory, the failure conditions below shouldn't ever be triggered.
 
         try {
-            // As of PHP 8.6, hex2bin issues an E_WARNING and returns false if the conversion fails.
-            // However, it is plausible that a future PHP version might throw a ValueError instead.
-            // For function documentation, see https://www.php.net/manual/en/function.hex2bin.php
-
-            $byteString = @hex2bin($hexString);
+            $byteString = NonEmptyString::ensure(Encoding::hexDecode($hexString));
         } catch (Throwable) {
-            throw new InvalidHexStringException($hexString);
-        }
-
-        if ($byteString === false || $byteString === '') {
             throw new InvalidHexStringException($hexString);
         }
 
@@ -81,7 +75,9 @@ class Hash implements Stringable
      * @var non-empty-string
      */
     public string $hexString {
-        get => bin2hex($this->byteString);
+        // $this->byteString is typed `non-empty-string`, so the resulting hex string will also be non-empty.
+        // @phpstan-ignore return.type
+        get => Encoding::hexEncode($this->byteString);
     }
 
     /**

@@ -15,7 +15,8 @@
     },
     "minimum-stability": "stable",
     "require": {
-        "php": ">=8.4.0"
+        "php": ">=8.4.0",
+        "paragonie/constant_time_encoding": "^3.1"
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
