@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Hash parameters are now considered sensitive (e.g., by means of `#[SensitiveParameter]`)
 
 ### Added
+- `EmptyStringException` (in lieu of `non-empty-string` parameter type) for `Hash::fromByteString()`, `Hash::fromByteAlignedHexString()`, and `FixedLengthHashFactory` method `createFromString()`
 - `FixedLengthHashFactory` static constructors: `of256Bits()`, `of384Bits()`, `of512Bits()`
 
 ## [2.0.0] - 2026-11-30

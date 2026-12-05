@@ -30,7 +30,14 @@ class HashAlgorithm
 
     public function hash(#[SensitiveParameter] string $data): Hash
     {
+        // We can reasonably assume that all hash algorithms, even future ones,
+        // will produce a non-empty output for any input, even empty input.
+        // Therefore, we can assume the output of hash() will never be empty,
+        // and that EmptyStringException will never be thrown.
+        // @phpstan-ignore missingType.checkedException (EmptyStringException)
         return Hash::fromByteString(
+            // hash() throws ValueError if the algorithm is unknown,
+            // but we have already validated the identifier in the constructor.
             hash($this->identifier, $data, binary: true),
         );
     }

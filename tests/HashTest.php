@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lamansky\Hash\Tests;
 
+use Lamansky\Hash\Exception\EmptyStringException;
 use Lamansky\Hash\Exception\InvalidHexStringException;
 use Lamansky\Hash\Exception\NonByteAlignedHexStringLengthException;
 use Lamansky\Hash\Hash;
@@ -17,6 +18,13 @@ final class HashTest extends TestCase
         $hash = Hash::fromByteString($byteString);
         $this->assertInstanceOf(Hash::class, $hash);
         $this->assertSame($byteString, $hash->byteString);
+    }
+
+    public function testFromByteStringRejectsEmptyString(): void
+    {
+        $this->expectException(EmptyStringException::class);
+
+        Hash::fromByteString('');
     }
 
     public function testFromByteAlignedHexString(): void
@@ -33,6 +41,13 @@ final class HashTest extends TestCase
 
         $this->assertSame("\x00\xff", $hash->byteString);
         $this->assertSame('00ff', $hash->hexString);
+    }
+
+    public function testFromByteAlignedHexStringRejectsEmptyString(): void
+    {
+        $this->expectException(EmptyStringException::class);
+
+        Hash::fromByteAlignedHexString('');
     }
 
     public function testFromByteAlignedHexStringRejectsOddLength(): void
@@ -83,6 +98,13 @@ final class HashTest extends TestCase
 
         $this->assertTrue($hash->equalsString("\x00\xff"));
         $this->assertTrue($hash->equalsString('00FF'));
+    }
+
+    public function testEqualsStringReturnsFalseForEmptyString(): void
+    {
+        $hash = Hash::fromByteString("\x00\xff");
+
+        $this->assertFalse($hash->equalsString(''));
     }
 
     public function testEqualsStringReturnsFalseForInvalidStrings(): void

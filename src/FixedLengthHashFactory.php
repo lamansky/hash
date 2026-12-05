@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Lamansky\Hash;
 
+use Lamansky\Hash\Exception\EmptyStringException;
 use Lamansky\Hash\Exception\InvalidHexStringException;
 use Lamansky\Hash\Exception\MismatchedStringLengthException;
 use Lamansky\Hash\Exception\NonByteAlignedBitLengthException;
+use Random\RandomException;
 use SensitiveParameter;
 use Override;
 
@@ -74,17 +76,20 @@ class FixedLengthHashFactory implements HasLengthInBytes
     }
 
     /**
-     * @param non-empty-string $string
+     * @param string $string
+     * @throws EmptyStringException if the string is empty.
      * @throws MismatchedStringLengthException if the string's length excludes it from all possible conversion paths for producing a hash of the configured length.
      * @throws InvalidHexStringException if the string is the correct length for a hexadecimal representation but contains non-hexadecimal characters.
      */
     public function createFromString(#[SensitiveParameter] string $string): Hash
     {
         return match (strlen($string)) {
+            0 => throw new EmptyStringException(),
+
             $this->lengthInBytes => Hash::fromByteString($string),
 
             // It's impossible for NonByteAlignedHexStringLengthException to be thrown since the length is guaranteed to be divisible by 2.
-            // @phpstan-ignore missingType.checkedException
+            // @phpstan-ignore missingType.checkedException (NonByteAlignedHexStringLengthException)
             $this->lengthInBytes * 2 => Hash::fromByteAlignedHexString($string),
 
             default => throw new MismatchedStringLengthException($this->lengthInBytes, strlen($string)),
@@ -92,10 +97,15 @@ class FixedLengthHashFactory implements HasLengthInBytes
     }
 
     /**
-     * @throws \Random\RandomException if secure randomness isn't available at runtime.
+     * @throws RandomException if secure randomness isn't available at runtime.
      */
     public function createRandom(): Hash
     {
-        return Hash::fromByteString(random_bytes($this->lengthInBytes));
+        $randomByteString = random_bytes($this->lengthInBytes);
+
+        // Assuming @param types are enforced, EmptyStringException isn't possible here,
+        // because $this->lengthInBytes is typed as positive-int and therefore cannot be zero.
+        // @phpstan-ignore missingType.checkedException (EmptyStringException)
+        return Hash::fromByteString($randomByteString);
     }
 }

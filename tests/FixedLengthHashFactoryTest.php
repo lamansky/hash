@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lamansky\Hash\Tests;
 
+use Lamansky\Hash\Exception\EmptyStringException;
 use Lamansky\Hash\Exception\InvalidHexStringException;
 use Lamansky\Hash\Exception\MismatchedStringLengthException;
 use Lamansky\Hash\Exception\NonByteAlignedBitLengthException;
@@ -88,6 +89,15 @@ final class FixedLengthHashFactoryTest extends TestCase
         $this->assertSame($byteString, $hashFromHex->byteString);
     }
 
+    public function testCreateFromStringRejectsEmptyString(): void
+    {
+        $factory = FixedLengthHashFactory::of256Bits();
+
+        $this->expectException(EmptyStringException::class);
+
+        $factory->createFromString('');
+    }
+
     public function testCreateFromStringRejectsMismatchedStringLength(): void
     {
         $factory = FixedLengthHashFactory::of256Bits();
@@ -111,6 +121,7 @@ final class FixedLengthHashFactoryTest extends TestCase
         );
 
         $this->expectException(InvalidHexStringException::class);
+
         $factory->createFromString(str_repeat('g', 64));
     }
 

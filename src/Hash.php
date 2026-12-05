@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lamansky\Hash;
 
+use Lamansky\Hash\Exception\EmptyStringException;
 use Lamansky\Hash\Exception\InvalidHexStringException;
 use Lamansky\Hash\Exception\MismatchedStringLengthException;
 use Lamansky\Hash\Exception\NonByteAlignedHexStringLengthException;
@@ -30,20 +31,24 @@ class Hash implements HasLengthInBytes, Stringable
     ) {}
 
     /**
-     * @param non-empty-string $byteString
+     * @param string $byteString
+     * @throws EmptyStringException if the string is empty.
      */
     public static function fromByteString(#[SensitiveParameter] string $byteString): static
     {
-        return new static($byteString);
+        return new static(NonEmptyString::ensure($byteString));
     }
 
     /**
-     * @param non-empty-string $hexString A byte-aligned hexadecimal string (i.e., a string with an even number of characters, each character a hexadecimal digit).
+     * @param string $hexString A byte-aligned hexadecimal string (i.e., a string with an even number of characters, each character a hexadecimal digit).
+     * @throws EmptyStringException if the string is empty.
      * @throws NonByteAlignedHexStringLengthException if the hexadecimal string has an odd number of characters.
      * @throws InvalidHexStringException if the string contains non-hexadecimal characters.
      */
     public static function fromByteAlignedHexString(#[SensitiveParameter] string $hexString): static
     {
+        $hexString = NonEmptyString::ensure($hexString);
+
         if (strlen($hexString) % 2 !== 0) {
             throw new NonByteAlignedHexStringLengthException(strlen($hexString));
         }
@@ -123,13 +128,13 @@ class Hash implements HasLengthInBytes, Stringable
      *
      * Returns false for invalid strings instead of throwing an exception.
      *
-     * @param non-empty-string $other
+     * @param string $other
      */
     public function equalsString(#[SensitiveParameter] string $other): bool
     {
         try {
             return FixedLengthHashFactory::asMeasuredInBytes($this->lengthInBytes)->createFromString($other)->equals($this);
-        } catch (MismatchedStringLengthException|InvalidHexStringException) {
+        } catch (EmptyStringException|MismatchedStringLengthException|InvalidHexStringException) {
             return false;
         }
     }
