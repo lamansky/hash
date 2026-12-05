@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 - `EmptyStringException` (in lieu of `non-empty-string` parameter type) for `Hash::fromByteString()`, `Hash::fromByteAlignedHexString()`, and `FixedLengthHashFactory` method `createFromString()`
 - `FixedLengthHashFactory` static constructors: `of256Bits()`, `of384Bits()`, `of512Bits()`
+- `FixedLengthHashFactory` methods: `createFromByteString()` and `createFromByteAlignedHexString()`
 
 ## [2.0.0] - 2026-11-30
 

@@ -33,7 +33,7 @@ $hash2 = Hash::fromByteAlignedHexString($hex);
 
 // Convert hex to Hash, but require 256 bits, throwing error otherwise
 $hash256Factory = FixedLengthHashFactory::of256Bits();
-$hash3 = $hash256Factory->createFromString($hex);
+$hash3 = $hash256Factory->createFromByteAlignedHexString($hex);
 
 // Generate random 256-bit secrets
 $a = $hash256Factory->createRandom();

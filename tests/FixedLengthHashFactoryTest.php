@@ -72,6 +72,104 @@ final class FixedLengthHashFactoryTest extends TestCase
         $this->assertSame(FixedLengthHashFactory::of512Bits()->lengthInBits, 512);
     }
 
+    public function testCreateFromByteString(): void
+    {
+        $byteString = hash('sha256', 'test', binary: true);
+        $factory = FixedLengthHashFactory::of256Bits();
+        $hashFromBytes = $factory->createFromByteString($byteString);
+
+        $this->assertInstanceOf(Hash::class, $hashFromBytes);
+        $this->assertSame($byteString, $hashFromBytes->byteString);
+    }
+
+    public function testCreateFromByteStringRejectsEmptyString(): void
+    {
+        $factory = FixedLengthHashFactory::of256Bits();
+
+        $this->expectException(EmptyStringException::class);
+
+        $factory->createFromByteString('');
+    }
+
+    public function testCreateFromByteStringRejectsMismatchedStringLength(): void
+    {
+        $byteString = hash('sha256', 'test', binary: true);
+        $factory = FixedLengthHashFactory::of512Bits();
+
+        try {
+            $factory->createFromByteString($byteString);
+            $this->fail('Expected MismatchedStringLengthException not thrown');
+        } catch (MismatchedStringLengthException $exception) {
+            $this->assertSame(strlen($byteString), $exception->invalidValue);
+        }
+    }
+
+    public function testCreateFromByteStringRejectsHexStringOfValidLength(): void
+    {
+        $hexString = hash('sha256', 'test', binary: false);
+        $factory = FixedLengthHashFactory::of256Bits();
+
+        $this->expectException(MismatchedStringLengthException::class);
+
+        $factory->createFromByteString($hexString);
+    }
+
+    public function testCreateFromByteAlignedHexString(): void
+    {
+        $hexString = hash('sha256', 'test', binary: false);
+        $factory = FixedLengthHashFactory::of256Bits();
+        $hashFromHex = $factory->createFromString($hexString);
+
+        $this->assertInstanceOf(Hash::class, $hashFromHex);
+        $this->assertSame($hexString, $hashFromHex->hexString);
+    }
+
+    public function testCreateFromByteAlignedHexStringRejectsEmptyString(): void
+    {
+        $factory = FixedLengthHashFactory::of256Bits();
+
+        $this->expectException(EmptyStringException::class);
+
+        $factory->createFromByteAlignedHexString('');
+    }
+
+    public function testCreateFromByteAlignedHexStringRejectsMismatchedStringLength(): void
+    {
+        $factory = FixedLengthHashFactory::of256Bits();
+        $string = '0123456789abcdef';
+
+        try {
+            $factory->createFromByteAlignedHexString($string);
+            $this->fail('Expected MismatchedStringLengthException not thrown');
+        } catch (MismatchedStringLengthException $exception) {
+            $this->assertSame(strlen($string), $exception->invalidValue);
+        }
+    }
+
+    public function testCreateFromByteAlignedHexStringRejectsByteStringOfValidLength(): void
+    {
+        $byteString = hash('sha256', 'test', binary: true);
+        $factory = FixedLengthHashFactory::of256Bits();
+
+        $this->expectException(MismatchedStringLengthException::class);
+
+        $factory->createFromByteAlignedHexString($byteString);
+    }
+
+    public function testCreateFromByteAlignedHexStringRejectsInvalidHexString(): void
+    {
+        $factory = FixedLengthHashFactory::of256Bits();
+        $hexString = str_repeat('f', 64);
+        $this->assertSame(
+            hex2bin($hexString),
+            $factory->createFromString($hexString)->byteString,
+        );
+
+        $this->expectException(InvalidHexStringException::class);
+
+        $factory->createFromByteAlignedHexString(str_repeat('g', 64));
+    }
+
     public function testCreateFromStringAcceptsByteAndHexStrings(): void
     {
         $byteString = hash('sha256', 'test', binary: true);

@@ -78,21 +78,47 @@ class FixedLengthHashFactory implements HasLengthInBytes
     /**
      * @param string $string
      * @throws EmptyStringException if the string is empty.
-     * @throws MismatchedStringLengthException if the string's length excludes it from all possible conversion paths for producing a hash of the configured length.
-     * @throws InvalidHexStringException if the string is the correct length for a hexadecimal representation but contains non-hexadecimal characters.
+     * @throws MismatchedStringLengthException if the string's length doesn't correspond to the fixed length producible by the factory.
      */
-    public function createFromString(#[SensitiveParameter] string $string): Hash
+    public function createFromByteString(#[SensitiveParameter] string $string): Hash
     {
         return match (strlen($string)) {
             0 => throw new EmptyStringException(),
-
             $this->lengthInBytes => Hash::fromByteString($string),
+            default => throw new MismatchedStringLengthException($this->lengthInBytes, strlen($string)),
+        };
+    }
+
+    /**
+     * @param string $string
+     * @throws EmptyStringException if the string is empty.
+     * @throws MismatchedStringLengthException if the string's length doesn't correspond to the fixed length producible by the factory.
+     * @throws InvalidHexStringException if the string is the correct length for a hexadecimal representation but contains non-hexadecimal characters.
+     */
+    public function createFromByteAlignedHexString(#[SensitiveParameter] string $string): Hash
+    {
+        return match (strlen($string)) {
+            0 => throw new EmptyStringException(),
 
             // It's impossible for NonByteAlignedHexStringLengthException to be thrown since the length is guaranteed to be divisible by 2.
             // @phpstan-ignore missingType.checkedException (NonByteAlignedHexStringLengthException)
             $this->lengthInBytes * 2 => Hash::fromByteAlignedHexString($string),
 
             default => throw new MismatchedStringLengthException($this->lengthInBytes, strlen($string)),
+        };
+    }
+
+    /**
+     * @param string $string
+     * @throws EmptyStringException if the string is empty.
+     * @throws MismatchedStringLengthException if the string's length excludes it from all possible conversion paths for producing a hash of the configured length.
+     * @throws InvalidHexStringException if the string is the correct length for a hexadecimal representation but contains non-hexadecimal characters.
+     */
+    public function createFromString(#[SensitiveParameter] string $string): Hash
+    {
+        return match (strlen($string)) {
+            $this->lengthInBytes * 2 => static::createFromByteAlignedHexString($string),
+            default => static::createFromByteString($string),
         };
     }
 
