@@ -11,7 +11,7 @@ use function sprintf;
 /**
  * Thrown when a string's length excludes it from all possible conversion paths for producing a binary sequence of the configured length.
  */
-class MismatchedStringLengthException extends InvalidArgumentException
+class MismatchedStringLengthException extends InvalidArgumentException implements HashException
 {
     public function __construct(int $lengthInBytes, public readonly int $invalidValue)
     {

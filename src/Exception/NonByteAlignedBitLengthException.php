@@ -11,7 +11,7 @@ use function sprintf;
 /**
  * Thrown when a bit length is not divisible by 8.
  */
-class NonByteAlignedBitLengthException extends InvalidArgumentException
+class NonByteAlignedBitLengthException extends InvalidArgumentException implements HashException
 {
     public function __construct(public readonly int $invalidValue)
     {

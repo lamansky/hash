@@ -11,7 +11,7 @@ use InvalidArgumentException;
  *
  * Stores the invalid string value as a property so that it can be sanitized and included if the exception is being prepared for output.
  */
-abstract class InvalidStringArgumentException extends InvalidArgumentException
+abstract class InvalidStringArgumentException extends InvalidArgumentException implements HashException
 {
     public function __construct(string $message, public readonly string $invalidValue)
     {

@@ -11,7 +11,7 @@ use function sprintf;
 /**
  * Thrown when a hexadecimal string has a length that is not divisible by 2.
  */
-class NonByteAlignedHexStringLengthException extends InvalidArgumentException
+class NonByteAlignedHexStringLengthException extends InvalidArgumentException implements HashException
 {
     public function __construct(public readonly int $invalidValue)
     {

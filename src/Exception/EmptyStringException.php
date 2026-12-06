@@ -9,7 +9,7 @@ use InvalidArgumentException;
 /**
  * Thrown when a string argument is empty.
  */
-class EmptyStringException extends InvalidArgumentException
+class EmptyStringException extends InvalidArgumentException implements HashException
 {
     public function __construct()
     {
