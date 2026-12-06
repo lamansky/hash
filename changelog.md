@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `FixedLengthHashFactory` static constructors: `of256Bits()`, `of384Bits()`, `of512Bits()`
 - `FixedLengthHashFactory` methods: `createFromByteString()` and `createFromByteAlignedHexString()`
 - `HashAlgorithm` static constructors: `sha256()`, `sha384()`, and `sha512()`
+- `HashAlgorithm` method: `equals()`
 
 ## [2.0.0] - 2026-11-30
 

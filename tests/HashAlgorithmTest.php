@@ -43,6 +43,16 @@ final class HashAlgorithmTest extends TestCase
         }
     }
 
+    public function testEquals(): void
+    {
+        $sha256a = new HashAlgorithm('sha256');
+        $sha256b = new HashAlgorithm('sha256');
+        $this->assertTrue($sha256a->equals($sha256b));
+
+        $sha384 = new HashAlgorithm('sha384');
+        $this->assertFalse($sha256a->equals($sha384));
+    }
+
     public function testHashAcceptsTextAndBinaryData(): void
     {
         foreach (['sha256', 'sha384', 'sha512'] as $algorithmIdentifier) {

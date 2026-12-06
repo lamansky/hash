@@ -49,6 +49,11 @@ class HashAlgorithm
         return new self('sha512');
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->identifier === $other->identifier;
+    }
+
     public function hash(#[SensitiveParameter] string $data): Hash
     {
         // We can reasonably assume that all hash algorithms, even future ones,
