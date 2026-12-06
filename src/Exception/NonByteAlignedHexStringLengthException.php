@@ -17,7 +17,7 @@ class NonByteAlignedHexStringLengthException extends InvalidArgumentException
     {
         parent::__construct(
             sprintf(
-                'A hexadecimal string must have an even number of characters (a length divisible by 2) to be converted to a byte sequence.'
+                'A hexadecimal string must have an even number of characters (a length divisible by 2) to be converted to a binary sequence.'
                     . ' The provided string had %d characters.',
                 $invalidValue,
             ),

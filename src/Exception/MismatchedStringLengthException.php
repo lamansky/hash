@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use function sprintf;
 
 /**
- * Thrown when a string's length excludes it from all possible conversion paths for producing a hash of the configured length.
+ * Thrown when a string's length excludes it from all possible conversion paths for producing a binary sequence of the configured length.
  */
 class MismatchedStringLengthException extends InvalidArgumentException
 {
@@ -17,8 +17,8 @@ class MismatchedStringLengthException extends InvalidArgumentException
     {
         parent::__construct(
             sprintf(
-                'The factory is configured to produce a %1$d-byte hash.'
-                    . ' Therefore, the string length must be %1$d (if a byte sequence) or %2$d (if hexadecimal).'
+                'The factory is configured to produce a %1$d-byte binary sequence.'
+                    . ' Therefore, the string length must be %1$d (if a byte string) or %2$d (if hexadecimal).'
                     . ' A string of length %3$d was provided.',
                 $lengthInBytes,
                 $lengthInBytes * 2,

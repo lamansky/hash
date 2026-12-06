@@ -65,6 +65,7 @@ class HashAlgorithm
             // hash() throws ValueError if the algorithm is unknown,
             // but we have already validated the identifier in the constructor.
             hash($this->identifier, $data, binary: true),
+            $this,
         );
     }
 }

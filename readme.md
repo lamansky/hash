@@ -15,34 +15,36 @@ Requires PHP 8.4 or above.
 ## Usage Tutorial
 ```php
 <?php
-use Lamansky\Hash\FixedLengthHashFactory;
+use Lamansky\Hash\FixedLengthBinarySecretFactory;
 use Lamansky\Hash\Hash;
 use Lamansky\Hash\HashAlgorithm;
 
-// Create Hash object by hashing a string
+// Create Hash object by hashing a string.
 $sha256 = HashAlgorithm::sha256();
 $hash = $sha256->hash('test');
 var_dump($hash instanceof Hash); // bool(true)
+var_dump($hash->algorithm->equals($sha256)); // bool(true)
 
-// Convert Hash object to hexadecimal
+// Convert Hash object to hexadecimal.
 $hex = $hash->hexString;
 echo $hex; // 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
 
-// Convert hexadecimal string back to Hash object
-$hash2 = Hash::fromByteAlignedHexString($hex);
+// Convert hexadecimal string back to Hash object.
+$hash2 = Hash::fromByteAlignedHexString($hex, $sha256);
 
-// Convert hex to Hash, but require 256 bits, throwing error otherwise
-$hash256Factory = FixedLengthHashFactory::of256Bits();
-$hash3 = $hash256Factory->createFromByteAlignedHexString($hex);
+// Convert hex to BinarySecret (a more generic form of the Hash object),
+// but require 256 bits, throwing error otherwise.
+$secretFactory = FixedLengthBinarySecretFactory::of256Bits();
+$hash3 = $secretFactory->createFromByteAlignedHexString($hex);
 
-// Generate random 256-bit secrets
-$a = $hash256Factory->createRandom();
-$b = $hash256Factory->createRandom();
+// Generate random 256-bit secrets.
+$a = $secretFactory->createRandom();
+$b = $secretFactory->createRandom();
 
-// Timing-safe comparison between two Hashes
+// Do timing-safe comparison between two BinarySecret objects.
 var_dump($a->equals($b)); // bool(false)
 
-// Timing-safe comparison between Hash and string
+// Do timing-safe comparison between BinarySecret and string.
 $hex = $a->hexString;
 var_dump($a->equalsString($hex)); // bool(true)
 ```
@@ -51,29 +53,27 @@ var_dump($a->equalsString($hex)); // bool(true)
 ```php
 <?php
 use Doctrine\DBAL\Types\Type;
-use Lamansky\Hash\Doctrine\Hash256Type;
-use Lamansky\Hash\Doctrine\Hash384Type;
-use Lamansky\Hash\Doctrine\Hash512Type;
+use Lamansky\Hash\Doctrine\BinarySecret256BitType;
+use Lamansky\Hash\Doctrine\BinarySecret512BitType;
 
-Type::addType('hash256', Hash256Type::class); // 256-bit hash
-Type::addType('hash384', Hash384Type::class); // 384-bit hash
-Type::addType('hash512', Hash512Type::class); // 512-bit hash
+Type::addType('binary_secret_256bit', BinarySecret256BitType::class); // 256-bit binary secret
+Type::addType('binary_secret_512bit', BinarySecret512BitType::class); // 512-bit binary secret
 ```
 
 ```php
 <?php
 use Doctrine\ORM\Mapping as ORM;
-use Lamansky\Hash\FixedLengthHashFactory;
-use Lamansky\Hash\Hash;
+use Lamansky\Hash\FixedLengthBinarySecretFactory;
+use Lamansky\Hash\BinarySecret;
 
 #[ORM\Entity]
 class Session {
 
-    #[ORM\Column(type: 'hash256')]
-    protected Hash $secret;
+    #[ORM\Column(type: 'binary_secret_256bit')]
+    protected BinarySecret $secret;
 
     public function __construct() {
-        $this->secret = FixedLengthHashFactory::of256Bits()->createRandom();
+        $this->secret = FixedLengthBinarySecretFactory::of256Bits()->createRandom();
     }
 
     public function secretEquals(string $other) : bool {
@@ -84,7 +84,7 @@ class Session {
 
 ## Security Considerations
 
-* Don’t test for `Hash` equality by comparing `byteString` or `hexString` directly (using `===`); doing so can leave your app vulnerable to a [timing attack](https://en.wikipedia.org/wiki/Timing_attack). Rather, use the `Hash` methods `equals()` or `equalsString()`; these utilize PHP’s timing-safe [`hash_equals`](https://www.php.net/manual/en/function.hash-equals.php) function.
+* Don’t test for `BinarySecret` or `Hash` equality by comparing `byteString` or `hexString` directly (using `===`); doing so can leave your app vulnerable to a [timing attack](https://en.wikipedia.org/wiki/Timing_attack). Rather, use the `BinarySecret` (or `Hash`) methods `equals()` or `equalsString()`; these utilize PHP’s timing-safe [`hash_equals`](https://www.php.net/manual/en/function.hash-equals.php) function.
 * Likewise, this library converts to/from hexadecimal using a constant-time function. Don’t use `bin2hex()` or `hex2bin()` on data that’s supposed to be secret.
 
 ## Contributing

@@ -1,7 +1,7 @@
 {
     "name": "lamansky/hash",
     "description": "Encapsulates hash generation, comparison, and hex–binary conversion. Also supports generating random secrets. Includes Doctrine types.",
-    "keywords": ["hash", "sha", "secrets", "tokens", "doctrine"],
+    "keywords": ["hash", "binary", "sha", "secrets", "tokens", "doctrine"],
     "type": "library",
     "license": "MIT",
     "authors": [

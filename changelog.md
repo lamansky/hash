@@ -9,12 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Security
 - Conversion to/from hexadecimal is now constant-time.
-- Hash parameters are now considered sensitive (e.g., by means of `#[SensitiveParameter]`)
+- Byte/hex string parameters are now considered sensitive (e.g., by means of `#[SensitiveParameter]`)
+
+### Changed
+- `FixedLengthHashFactory` is now `FixedLengthBinarySecretFactory`; the old class name is deprecated.
 
 ### Added
-- `EmptyStringException` (in lieu of `non-empty-string` parameter type) for `Hash::fromByteString()`, `Hash::fromByteAlignedHexString()`, and `FixedLengthHashFactory` method `createFromString()`
-- `FixedLengthHashFactory` static constructors: `of256Bits()`, `of384Bits()`, `of512Bits()`
-- `FixedLengthHashFactory` methods: `createFromByteString()` and `createFromByteAlignedHexString()`
+- `BinarySecret` class (for binary sequences that aren’t hash digests)
+- Doctrine types: `binary_secret_256bit` and `binary_secret_512bit` (with abstract `FixedLengthBinarySecretType` class for implementing other lengths)
+- `EmptyStringException` (in lieu of `non-empty-string` parameter type) for `BinarySecret::fromByteString()`, `BinarySecret::fromByteAlignedHexString()`, and `FixedLengthBinarySecretFactory` method `createFromString()`
+- `FixedLengthBinarySecretFactory` static constructors: `of256Bits()`, `of384Bits()`, `of512Bits()`
+- `FixedLengthBinarySecretFactory` methods: `createFromByteString()` and `createFromByteAlignedHexString()`
+- `Hash` property: `algorithm`
 - `HashAlgorithm` static constructors: `sha256()`, `sha384()`, and `sha512()`
 - `HashAlgorithm` method: `equals()`
 

@@ -65,4 +65,15 @@ final class HashAlgorithmTest extends TestCase
             }
         }
     }
+
+    public function testHashProducesHashWithSelfAsAlgorithm(): void
+    {
+        $string = 'test';
+
+        foreach (['sha256', 'sha384', 'sha512'] as $algorithmIdentifier) {
+            $algorithm = new HashAlgorithm($algorithmIdentifier);
+            $hash = $algorithm->hash($string);
+            $this->assertSame($algorithm, $hash->algorithm);
+        }
+    }
 }
